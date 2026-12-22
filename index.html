@@ -128,6 +128,13 @@ h1 span { color:#ff9e58; }
   height:440px;
 }
 
+#earth canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+}
+
 .globe-label {
   position:absolute;
   top:18px;
@@ -177,6 +184,7 @@ button.active {
   border:1px solid #263b59;
   padding:22px;
   border-radius:18px;
+  min-width:0;
 }
 
 .info-panel h2 { margin-top:0; }
@@ -206,6 +214,7 @@ button.active {
   border:1px solid #315274;
   border-radius:13px;
   animation:fadeIn .35s ease;
+  overflow-wrap:anywhere;
 }
 
 .layer-detail h3 {
@@ -515,17 +524,257 @@ footer {
   font-size:12px;
 }
 
+/* =========================================
+   RESPONSIVE: TABLET AND MOBILE
+========================================= */
+
 @media(max-width:760px) {
-  nav { padding:12px 4%; }
-  nav a { margin-left:8px;font-size:11px; }
-  .explorer,.diagram { grid-template-columns:1fr; }
-  .cards { grid-template-columns:1fr; }
-  .wave-grid { grid-template-columns:1fr; }
-  .globe-box { min-height:360px; }
-  #earth { height:360px; }
-  .explore-help { top:auto;bottom:135px;right:10px; }
-  .explore-touch { display:flex; }
-  .hud-box { width:190px; }
+  nav {
+    padding:12px 4%;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  nav a {
+    margin-left:8px;
+    font-size:11px;
+  }
+
+  .explorer,
+  .diagram {
+    grid-template-columns:1fr;
+  }
+
+  .cards {
+    grid-template-columns:1fr;
+  }
+
+  .wave-grid {
+    grid-template-columns:1fr;
+  }
+
+  .globe-box {
+    min-height:390px;
+    border-radius:14px;
+  }
+
+  #earth {
+    height:390px;
+  }
+
+  /* ป้ายชื่อโลก */
+  .globe-label {
+    top:12px;
+    left:12px;
+    font-size:11px;
+  }
+
+  /* กล่องแสดงข้อมูลความลึก */
+  .explore-hud {
+    top:43px;
+    left:8px;
+    max-width:165px;
+  }
+
+  .hud-box {
+    width:165px;
+    padding:8px;
+    border-radius:9px;
+  }
+
+  .hud-box strong {
+    font-size:12px;
+  }
+
+  .hud-box p {
+    font-size:10px;
+    line-height:1.5;
+    margin:4px 0;
+  }
+
+  .depth-track {
+    height:5px;
+    margin-top:6px;
+  }
+
+  /* กล่องคำแนะนำ ย้ายไปมุมขวาบน */
+  .explore-help {
+    top:43px;
+    bottom:auto;
+    right:8px;
+    max-width:145px;
+    padding:7px 9px;
+    font-size:10px;
+    line-height:1.6;
+    border-radius:8px;
+  }
+
+  /* ปุ่มควบคุมการเดิน */
+  .explore-touch {
+    display:flex;
+    bottom:72px;
+    gap:5px;
+  }
+
+  .explore-touch button {
+    width:38px;
+    height:38px;
+    min-width:38px;
+    padding:0;
+    font-size:15px;
+    border-radius:8px;
+  }
+
+  /* ปุ่มเปลี่ยนโหมด */
+  .controls {
+    bottom:7px;
+    width:calc(100% - 12px);
+    gap:5px;
+    padding:0 3px;
+  }
+
+  .controls button {
+    padding:7px 9px;
+    font-size:10px;
+    border-radius:7px;
+  }
+
+  .info-panel {
+    padding:16px;
+  }
+
+  .layer-detail {
+    padding:13px;
+  }
+
+  .detail-stat {
+    font-size:11px;
+  }
+
+  .layer-detail p {
+    font-size:12px;
+  }
+
+  .section {
+    padding:38px 0;
+  }
+
+  .hero {
+    padding:45px 5% 25px;
+  }
+
+  .diagram {
+    padding:18px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE: SMALL MOBILE
+========================================= */
+
+@media(max-width:400px) {
+  nav {
+    padding:10px 3%;
+  }
+
+  .logo {
+    font-size:17px;
+  }
+
+  nav a {
+    margin-left:5px;
+    font-size:10px;
+  }
+
+  .globe-box {
+    min-height:370px;
+  }
+
+  #earth {
+    height:370px;
+  }
+
+  .explore-hud {
+    top:40px;
+    left:6px;
+    max-width:145px;
+  }
+
+  .hud-box {
+    width:145px;
+    padding:7px;
+  }
+
+  .hud-box strong {
+    font-size:11px;
+  }
+
+  .hud-box p {
+    font-size:9px;
+  }
+
+  .explore-help {
+    top:40px;
+    right:6px;
+    max-width:125px;
+    padding:6px 7px;
+    font-size:9px;
+  }
+
+  .explore-touch {
+    bottom:66px;
+    gap:4px;
+  }
+
+  .explore-touch button {
+    width:34px;
+    height:34px;
+    min-width:34px;
+    font-size:14px;
+  }
+
+  .controls {
+    bottom:6px;
+    gap:4px;
+  }
+
+  .controls button {
+    padding:6px 7px;
+    font-size:9px;
+  }
+
+  .layer-buttons {
+    gap:6px;
+  }
+
+  .layer-buttons button {
+    font-size:11px;
+    padding:8px;
+  }
+
+  .layer-navigation button {
+    font-size:10px;
+  }
+
+  .earth-cut {
+    width:200px;
+    height:200px;
+  }
+
+  .cut-mantle {
+    width:158px;
+    height:158px;
+  }
+  
+  .cut-outer {
+    width:88px;
+    height:88px;
+  }
+
+  .cut-inner {
+    width:40px;
+    height:40px;
+  }
 }
 </style>
 </head>
@@ -1046,7 +1295,6 @@ const layerColors = [
   { r:0.20, c:0xffe9a2, name:'แก่นโลกชั้นใน' }
 ];
 
-// สร้างพื้นผิวทรงกลมแบบเปิดครึ่งหนึ่ง
 layerColors.forEach((item,index)=>{
   const geometry = new THREE.SphereGeometry(
     item.r,
@@ -1071,7 +1319,6 @@ layerColors.forEach((item,index)=>{
   innerGroup.add(mesh);
 });
 
-// เส้นขอบวงกลมของแต่ละชั้น
 const cutLineGroup = new THREE.Group();
 innerGroup.add(cutLineGroup);
 
@@ -1155,7 +1402,6 @@ tunnelLayers.forEach(layer=>{
   exploreGroup.add(ring);
 });
 
-// ไฟในอุโมงค์
 for(let i=0;i<12;i++){
   const light=new THREE.PointLight(
     i%2===0?0x55bfff:0xffb66c,
@@ -1301,7 +1547,6 @@ window.showLayer=function(key){
     button.classList.toggle('active',layerOrder[index]===key);
   });
 
-  // แสดงชั้นที่เลือกและชั้นที่อยู่ด้านใน
   innerGroup.children.forEach((mesh,i)=>{
     mesh.visible=true;
     mesh.scale.setScalar(1);
