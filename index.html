@@ -1,0 +1,1682 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EARTH 3D | สำรวจโครงสร้างโลก</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg:#080d19;
+  --panel:#111b2c;
+  --text:#eaf3ff;
+  --muted:#91a3bc;
+}
+
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  margin:0;
+  font-family:'Kanit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+nav {
+  position:sticky;
+  top:0;
+  z-index:10;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 6%;
+  background:rgba(8,13,25,.93);
+  border-bottom:1px solid #25334b;
+  backdrop-filter:blur(12px);
+}
+
+.logo {
+  font-size:21px;
+  font-weight:700;
+  color:#65c8ff;
+}
+
+nav a {
+  color:#c6d4e8;
+  text-decoration:none;
+  margin-left:18px;
+  font-size:13px;
+}
+
+nav a:hover { color:#65c8ff; }
+
+.hero {
+  padding:65px 8% 30px;
+  text-align:center;
+  background:radial-gradient(ellipse at 50% 20%,#18385b 0%,transparent 65%);
+}
+
+.tag {
+  color:#5bc5ff;
+  letter-spacing:3px;
+  font-size:12px;
+}
+
+h1 {
+  font-size:clamp(32px,5vw,58px);
+  margin:12px 0;
+  line-height:1.25;
+}
+
+h1 span { color:#ff9e58; }
+
+.hero p {
+  color:var(--muted);
+  max-width:650px;
+  margin:15px auto;
+  line-height:1.9;
+}
+
+.container {
+  width:min(1150px,92%);
+  margin:auto;
+}
+
+.section { padding:55px 0; }
+
+.section-title {
+  font-size:27px;
+  margin-bottom:10px;
+}
+
+.sub {
+  color:var(--muted);
+  margin-bottom:25px;
+  font-size:14px;
+}
+
+.explorer {
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  gap:20px;
+}
+
+.globe-box {
+  min-height:440px;
+  position:relative;
+  background:radial-gradient(circle at 50% 50%,#142d49,#090f1d 70%);
+  border:1px solid #263b59;
+  border-radius:18px;
+  overflow:hidden;
+}
+
+#earth {
+  width:100%;
+  height:440px;
+}
+
+.globe-label {
+  position:absolute;
+  top:18px;
+  left:20px;
+  z-index:3;
+  font-size:13px;
+  color:#8eb8df;
+  pointer-events:none;
+}
+
+.controls {
+  position:absolute;
+  bottom:15px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:8px;
+  width:95%;
+  justify-content:center;
+  flex-wrap:wrap;
+  z-index:5;
+}
+
+button {
+  font-family:inherit;
+  cursor:pointer;
+  border:1px solid #365171;
+  background:#16263c;
+  color:#eaf3ff;
+  padding:9px 15px;
+  border-radius:9px;
+  transition:.2s;
+}
+
+button:hover {
+  background:#245078;
+  border-color:#5ac6ff;
+}
+
+button.active {
+  background:#087eb5;
+  border-color:#56caff;
+}
+
+.info-panel {
+  background:var(--panel);
+  border:1px solid #263b59;
+  padding:22px;
+  border-radius:18px;
+}
+
+.info-panel h2 { margin-top:0; }
+
+.info-panel p {
+  color:#aebed1;
+  line-height:1.9;
+  font-size:14px;
+}
+
+.layer-buttons {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:20px;
+}
+
+.layer-buttons button {
+  text-align:left;
+  font-size:13px;
+}
+
+.layer-detail {
+  margin-top:20px;
+  padding:18px;
+  background:linear-gradient(145deg,#172b43,#101a2a);
+  border:1px solid #315274;
+  border-radius:13px;
+  animation:fadeIn .35s ease;
+}
+
+.layer-detail h3 {
+  color:#65caff;
+  margin:0 0 12px;
+  font-size:19px;
+}
+
+.layer-detail p {
+  font-size:13px;
+  line-height:1.9;
+  color:#b9c9dc;
+  margin:12px 0;
+}
+
+.detail-stat {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 0;
+  border-bottom:1px solid #2b4058;
+  font-size:13px;
+}
+
+.detail-stat span:first-child { color:#91a3bc; }
+
+.detail-stat span:last-child {
+  color:#65caff;
+  text-align:right;
+}
+
+.detail-heading {
+  color:#ffb777;
+  font-size:14px;
+  margin-top:16px;
+}
+
+.layer-navigation {
+  display:flex;
+  gap:8px;
+  margin-top:17px;
+}
+
+.layer-navigation button {
+  flex:1;
+  font-size:12px;
+  padding:9px 5px;
+}
+
+@keyframes fadeIn {
+  from { opacity:0;transform:translateY(8px); }
+  to { opacity:1;transform:translateY(0); }
+}
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid #263b59;
+  padding:20px;
+  border-radius:14px;
+  transition:.2s;
+}
+
+.card:hover {
+  transform:translateY(-4px);
+  border-color:#50bfff;
+}
+
+.card h3 { margin:5px 0 10px; }
+
+.card p {
+  color:#aebed1;
+  font-size:13px;
+  line-height:1.8;
+}
+
+.card .number {
+  color:#55c5ff;
+  font-size:25px;
+  font-weight:600;
+}
+
+.color-dot {
+  display:inline-block;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  margin-right:7px;
+}
+
+.depth {
+  color:#ffbd76;
+  font-size:12px;
+}
+
+.diagram {
+  background:#101b2d;
+  border:1px solid #293e5a;
+  border-radius:16px;
+  padding:25px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+  align-items:center;
+}
+
+.earth-cut {
+  width:240px;
+  height:240px;
+  border-radius:50%;
+  margin:auto;
+  background:conic-gradient(#e5ae48 0deg 360deg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 35px #df943b55;
+}
+
+.cut-mantle {
+  width:190px;
+  height:190px;
+  border-radius:50%;
+  background:#b74731;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.cut-outer {
+  width:105px;
+  height:105px;
+  border-radius:50%;
+  background:#f5ad3e;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.cut-inner {
+  width:47px;
+  height:47px;
+  border-radius:50%;
+  background:#fff0a0;
+}
+
+.diagram-info p {
+  color:#b5c5d9;
+  font-size:14px;
+  line-height:1.9;
+}
+
+.wave-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.wave {
+  background:#121f32;
+  border:1px solid #2b405c;
+  border-radius:14px;
+  padding:20px;
+}
+
+.wave h3 { color:#6bcaff; }
+
+.wave svg {
+  width:100%;
+  height:65px;
+}
+
+.formula {
+  background:linear-gradient(135deg,#142b48,#101a2b);
+  padding:23px;
+  border:1px solid #315274;
+  border-radius:14px;
+  margin-bottom:15px;
+}
+
+.formula strong {
+  color:#65caff;
+  font-size:23px;
+}
+
+.formula p {
+  color:#b5c5d9;
+  font-size:13px;
+}
+
+.quiz {
+  background:var(--panel);
+  border:1px solid #293e5a;
+  border-radius:15px;
+  padding:25px;
+}
+
+.quiz label {
+  display:block;
+  padding:12px;
+  margin:9px 0;
+  background:#19283c;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.quiz label:hover { background:#244362; }
+
+#result {
+  color:#68d5ff;
+  margin-top:15px;
+}
+
+.explore-hud {
+  position:absolute;
+  top:52px;
+  left:15px;
+  z-index:4;
+  display:none;
+  pointer-events:none;
+}
+
+.explore-hud.show { display:block; }
+
+.hud-box {
+  background:rgba(5,13,25,.9);
+  border:1px solid #3b6385;
+  border-radius:12px;
+  padding:12px;
+  width:230px;
+  backdrop-filter:blur(8px);
+}
+
+.hud-box strong {
+  color:#70d1ff;
+  font-size:15px;
+}
+
+.hud-box p {
+  font-size:12px;
+  color:#b6cce0;
+  margin:5px 0;
+}
+
+.depth-track {
+  height:7px;
+  background:#26374b;
+  border-radius:10px;
+  margin-top:8px;
+  overflow:hidden;
+}
+
+#depthBar {
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#4bc7ff,#ff9e58);
+  border-radius:10px;
+  transition:width .2s;
+}
+
+.explore-help {
+  position:absolute;
+  right:15px;
+  top:52px;
+  z-index:4;
+  display:none;
+  background:rgba(5,13,25,.9);
+  padding:10px 13px;
+  border-radius:10px;
+  border:1px solid #3b6385;
+  color:#d8eaff;
+  font-size:12px;
+  pointer-events:none;
+}
+
+.explore-help.show { display:block; }
+
+.explore-touch {
+  display:none;
+  position:absolute;
+  bottom:75px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:6;
+  gap:7px;
+}
+
+.explore-touch button {
+  width:45px;
+  height:45px;
+  padding:0;
+  font-size:18px;
+  background:rgba(15,35,55,.95);
+  touch-action:none;
+}
+
+footer {
+  text-align:center;
+  padding:30px;
+  border-top:1px solid #27374d;
+  color:#8193a9;
+  font-size:12px;
+}
+
+@media(max-width:760px) {
+  nav { padding:12px 4%; }
+  nav a { margin-left:8px;font-size:11px; }
+  .explorer,.diagram { grid-template-columns:1fr; }
+  .cards { grid-template-columns:1fr; }
+  .wave-grid { grid-template-columns:1fr; }
+  .globe-box { min-height:360px; }
+  #earth { height:360px; }
+  .explore-help { top:auto;bottom:135px;right:10px; }
+  .explore-touch { display:flex; }
+  .hud-box { width:190px; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">🌍 EARTH 3D</div>
+  <div>
+    <a href="#explore">สำรวจโลก</a>
+    <a href="#layers">ชั้นโลก</a>
+    <a href="#waves">คลื่น</a>
+    <a href="#quiz">ทดสอบ</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="tag">EARTH SCIENCE & ASTRONOMY</div>
+  <h1>สำรวจ <span>โครงสร้างโลก</span><br>ในรูปแบบ 3 มิติ</h1>
+  <p>
+    โลกที่เราอาศัยอยู่มีความลึกจากผิวโลกถึงใจกลางประมาณ
+    6,370 กิโลเมตร มาร่วมสำรวจโลกและเรียนรู้สิ่งที่ซ่อนอยู่ภายใน
+  </p>
+</header>
+
+<main class="container">
+
+<section class="section" id="explore">
+  <h2 class="section-title">🌎 สำรวจโลกแบบ 3D</h2>
+  <p class="sub">ลากเพื่อหมุน • เลื่อนเพื่อซูม • หรือกดโหมดสำรวจเพื่อเดินทางลงไปใต้โลก</p>
+
+  <div class="explorer">
+    <div class="globe-box">
+      <div class="globe-label" id="modeLabel">EARTH - STUDENT MODEL</div>
+      <div id="earth"></div>
+
+      <div class="explore-hud" id="exploreHud">
+        <div class="hud-box">
+          <strong id="hudLayer">🔵 เปลือกโลก</strong>
+          <p id="hudDepth">ความลึกจำลอง: 0 km</p>
+          <p id="hudMessage">เริ่มต้นการสำรวจโลก</p>
+          <div class="depth-track">
+            <div id="depthBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="explore-help" id="exploreHelp">
+        W เดินลึกลงไป<br>
+        S เดินกลับขึ้นมา<br>
+        A / D เดินซ้าย–ขวา
+      </div>
+
+      <div class="explore-touch">
+        <button data-key="a">◀</button>
+        <button data-key="s">▼</button>
+        <button data-key="w">▲</button>
+        <button data-key="d">▶</button>
+      </div>
+
+      <div class="controls">
+        <button id="realBtn" class="active">🌍 โลกแบบจำลอง</button>
+        <button id="cutBtn">🔬 ผ่าโลก</button>
+        <button id="exploreBtn">🚀 สำรวจโลก</button>
+        <button id="rotateBtn">⏸ หยุดหมุน</button>
+        <button id="resetBtn">↺ รีเซ็ต</button>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <h2 id="layerName">โลก (Earth)</h2>
+      <p id="layerDesc">
+        โลกเป็นดาวเคราะห์ที่มีลักษณะเกือบเป็นทรงกลม
+        มีโครงสร้างภายในหลายชั้น และมีความลึกจากผิวโลกถึงใจกลางประมาณ 6,370 กิโลเมตร
+      </p>
+
+      <div class="layer-buttons">
+        <button onclick="showLayer('crust')">🔵 เปลือกโลก</button>
+        <button onclick="showLayer('mantle')">🟠 เนื้อโลก</button>
+        <button onclick="showLayer('outer')">🟡 แก่นโลกชั้นนอก</button>
+        <button onclick="showLayer('inner')">⚪ แก่นโลกชั้นใน</button>
+      </div>
+
+      <div class="layer-detail" id="layerDetail">
+        <h3 id="detailTitle">🔵 เปลือกโลก (Crust)</h3>
+        <div class="detail-stat">
+          <span>ความลึกจากผิวโลก</span>
+          <span id="detailDepth">0–70 km</span>
+        </div>
+        <div class="detail-stat">
+          <span>ความหนาแน่นโดยประมาณ</span>
+          <span id="detailDensity">2.7–3.0 g/cm³</span>
+        </div>
+        <div class="detail-stat">
+          <span>สถานะ</span>
+          <span id="detailState">ของแข็ง</span>
+        </div>
+        <div class="detail-stat">
+          <span>องค์ประกอบหลัก</span>
+          <span id="detailElements">O, Si, Al</span>
+        </div>
+        <div class="detail-heading">📖 รายละเอียดเพิ่มเติม</div>
+        <p id="detailDescription"></p>
+        <div class="layer-navigation">
+          <button onclick="changeLayer(-1)">← ชั้นก่อนหน้า</button>
+          <button onclick="changeLayer(1)">ชั้นถัดไป →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="layers">
+  <h2 class="section-title">🧭 โครงสร้างโลก</h2>
+  <p class="sub">แบ่งตามองค์ประกอบทางเคมีเป็น 3 ชั้นหลัก</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="number">01</div>
+      <h3><span class="color-dot" style="background:#55a8d9"></span>เปลือกโลก (Crust)</h3>
+      <p>ชั้นนอกสุดของโลก ประกอบด้วยหินเป็นส่วนใหญ่ แบ่งเป็นเปลือกโลกทวีปและเปลือกโลกมหาสมุทร</p>
+      <p class="depth">ทวีป: 35–70 km</p>
+      <p class="depth">มหาสมุทร: 5–10 km</p>
+      <p>องค์ประกอบหลัก: Si, Al และ Mg</p>
+      <p>ความหนาแน่นเฉลี่ยประมาณ 2.7–3 g/cm³</p>
+    </div>
+
+    <div class="card">
+      <div class="number">02</div>
+      <h3><span class="color-dot" style="background:#c65c3d"></span>เนื้อโลก (Mantle)</h3>
+      <p>อยู่ใต้เปลือกโลกลงไปจนถึงระดับความลึกประมาณ 2,900 km</p>
+      <p class="depth">ความลึก: ถึง 2,900 km</p>
+      <p>องค์ประกอบหลัก ได้แก่ Si, Mg และ Fe</p>
+      <p>เป็นชั้นที่มีความหนามากที่สุดของโลก</p>
+    </div>
+
+    <div class="card">
+      <div class="number">03</div>
+      <h3><span class="color-dot" style="background:#f4b943"></span>แก่นโลก (Core)</h3>
+      <p>อยู่บริเวณใจกลางโลก มีองค์ประกอบหลักเป็นเหล็กและนิกเกิล</p>
+      <p class="depth">ความลึก: 2,900–6,370 km</p>
+      <p>แบ่งเป็นแก่นโลกชั้นนอกและแก่นโลกชั้นใน</p>
+      <p>แก่นโลกชั้นนอกเป็นของเหลว ส่วนชั้นในเป็นของแข็ง</p>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="margin-top:55px">โครงสร้างโลกตามสมบัติเชิงกล</h2>
+  <p class="sub">แบ่งออกเป็น 5 ชั้นตามสถานะและพฤติกรรมของวัสดุ</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>1. ธรณีภาค</h3>
+      <div class="depth">0–100 km</div>
+      <p>เป็นของแข็งที่มีสภาพแข็งเกร็ง</p>
+      <p>ความหนาแน่นเฉลี่ย 2.9 g/cm³</p>
+    </div>
+    <div class="card">
+      <h3>2. ฐานธรณีภาค</h3>
+      <div class="depth">100–660 km</div>
+      <p>เป็นของแข็งที่มีสภาพพลาสติก</p>
+      <p>ความหนาแน่นเฉลี่ย 3.3 g/cm³</p>
+    </div>
+    <div class="card">
+      <h3>3. มัชฌิมภาค</h3>
+      <div class="depth">660–2,900 km</div>
+      <p>มีสถานะเป็นของแข็ง</p>
+      <p>ความหนาแน่นเฉลี่ย 5.0 g/cm³</p>
+    </div>
+    <div class="card">
+      <h3>4. แก่นโลกชั้นนอก</h3>
+      <div class="depth">2,900–5,150 km</div>
+      <p>มีสถานะเป็นของเหลว</p>
+      <p>ความหนาแน่นเฉลี่ย 11.0 g/cm³</p>
+      <p>คลื่น S ไม่สามารถเคลื่อนที่ผ่านได้</p>
+    </div>
+    <div class="card">
+      <h3>5. แก่นโลกชั้นใน</h3>
+      <div class="depth">5,150–6,370 km</div>
+      <p>มีสถานะเป็นของแข็ง</p>
+      <p>ความหนาแน่นเฉลี่ย 13.0 g/cm³</p>
+      <p>คลื่น P สามารถเคลื่อนที่ผ่านได้</p>
+    </div>
+  </div>
+
+  <div class="diagram" style="margin-top:25px">
+    <div class="earth-cut">
+      <div class="cut-mantle">
+        <div class="cut-outer">
+          <div class="cut-inner"></div>
+        </div>
+      </div>
+    </div>
+    <div class="diagram-info">
+      <h2>ภาพตัดขวางภายในโลก</h2>
+      <p>สีเหลืองอ่อน: แก่นโลกชั้นใน</p>
+      <p>สีเหลือง: แก่นโลกชั้นนอก</p>
+      <p>สีแดง: เนื้อโลก</p>
+      <p>ส่วนนอกสุด: เปลือกโลก</p>
+      <p>ภาพนี้เป็นภาพจำลองเพื่อแสดงลำดับชั้น ไม่ได้แสดงความหนาตามมาตราส่วนจริง</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="waves">
+  <h2 class="section-title">〰️ คลื่นไหวสะเทือน (Seismic Waves)</h2>
+  <p class="sub">คลื่นที่ใช้ศึกษาสมบัติและโครงสร้างภายในโลก</p>
+
+  <div class="wave-grid">
+    <div class="wave">
+      <h3>คลื่น P (Primary Wave)</h3>
+      <p>คลื่นตามยาว อนุภาคสั่นไปในทิศทางเดียวกับการเคลื่อนที่ของคลื่น</p>
+      <p>เดินทางผ่านของแข็งและของเหลวได้</p>
+      <p>ความเร็วโดยประมาณ 6–7 km/s</p>
+      <svg viewBox="0 0 300 65">
+        <path d="M0 32 L20 32 L35 8 L48 56 L62 32 L95 32 L110 8 L123 56 L137 32 L170 32 L185 8 L198 56 L212 32 L300 32"
+          fill="none" stroke="#56c7ff" stroke-width="3"/>
+      </svg>
+    </div>
+
+    <div class="wave">
+      <h3>คลื่น S (Secondary Wave)</h3>
+      <p>คลื่นตามขวาง อนุภาคสั่นตั้งฉากกับทิศทางการเคลื่อนที่ของคลื่น</p>
+      <p>ผ่านของแข็งได้ แต่ผ่านของเหลวไม่ได้</p>
+      <p>ความเร็วโดยประมาณ 3–4 km/s</p>
+      <svg viewBox="0 0 300 65">
+        <path d="M0 32 Q20 -5 40 32 T80 32 T120 32 T160 32 T200 32 T240 32 T280 32"
+          fill="none" stroke="#ffae63" stroke-width="3"/>
+      </svg>
+    </div>
+
+    <div class="wave">
+      <h3>คลื่น Love (L-wave)</h3>
+      <p>เป็นคลื่นพื้นผิว ทำให้พื้นดินเคลื่อนที่ในแนวราบและตั้งฉากกับทิศทางการเดินทางของคลื่น</p>
+    </div>
+
+    <div class="wave">
+      <h3>คลื่น Rayleigh (R-wave)</h3>
+      <p>เป็นคลื่นพื้นผิว ทำให้อนุภาคพื้นดินเคลื่อนที่เป็นวงรีคล้ายการเคลื่อนที่ของคลื่นน้ำ</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>เขตอับคลื่น (Shadow Zone)</h3>
+    <p>บริเวณที่ไม่สามารถตรวจวัดคลื่นไหวสะเทือนบางชนิดได้ เนื่องจากคลื่นเกิดการหักเหหรือไม่สามารถผ่านตัวกลางบางชนิดได้</p>
+    <p>คลื่น S ไม่สามารถผ่านแก่นโลกชั้นนอกที่เป็นของเหลวได้ ส่วนคลื่น P เกิดการหักเหเมื่อผ่านบริเวณดังกล่าว</p>
+  </div>
+</section>
+
+<section class="section" id="science">
+  <h2 class="section-title">🔬 หลักฐานการศึกษาโครงสร้างโลก</h2>
+  <p class="sub">ข้อมูลที่ใช้ทำความเข้าใจสิ่งที่อยู่ใต้พื้นผิวโลก</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>หินแปลกปลอม (Xenolith)</h3>
+      <p>นักวิทยาศาสตร์ศึกษาหินที่ถูกพาขึ้นมากับลาวา เพื่อศึกษาสมบัติและองค์ประกอบของวัสดุภายในโลก</p>
+    </div>
+    <div class="card">
+      <h3>อุกกาบาต</h3>
+      <p>ศึกษาองค์ประกอบทางเคมีของอุกกาบาตเพื่อใช้เปรียบเทียบกับองค์ประกอบของโลก</p>
+    </div>
+    <div class="card">
+      <h3>คลื่นไหวสะเทือน</h3>
+      <p>ศึกษาการเปลี่ยนแปลงความเร็ว การสะท้อน และการหักเหของคลื่นภายในโลก</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="formula">
+  <h2 class="section-title">📐 การคำนวณเกี่ยวกับโลก</h2>
+  <p class="sub">สูตรที่เกี่ยวข้องกับบทเรียน</p>
+
+  <div class="formula">
+    <h3>1. การคำนวณปริมาตรโลก</h3>
+    <strong>V = ⁴⁄₃ πr³</strong>
+    <p>V = ปริมาตรทรงกลม และ r = รัศมีของโลก</p>
+  </div>
+
+  <div class="formula">
+    <h3>2. กฎแรงโน้มถ่วงสากลของนิวตัน</h3>
+    <strong>F = GMm / R²</strong>
+    <p>F = แรงโน้มถ่วง, G = ค่าคงที่โน้มถ่วง, M และ m = มวลของวัตถุ, R = ระยะห่างระหว่างจุดศูนย์กลางมวล</p>
+  </div>
+
+  <div class="formula">
+    <h3>3. ความสัมพันธ์ระหว่างมวล ความหนาแน่น และปริมาตร</h3>
+    <strong>ρ = m / V</strong>
+    <p>ρ = ความหนาแน่น, m = มวล, V = ปริมาตร</p>
+  </div>
+</section>
+
+<section class="section" id="quiz">
+  <h2 class="section-title">🧠 ทดสอบความรู้</h2>
+  <p class="sub">ลองตอบคำถามจากเนื้อหาที่เรียน</p>
+
+  <div class="quiz">
+    <div id="question"></div>
+    <div id="answers"></div>
+    <button onclick="nextQuestion()">คำถามถัดไป →</button>
+    <div id="result"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  EARTH 3D | บทเรียนวิทยาศาสตร์โลกและอวกาศ
+  <br><br>
+  จัดทำเพื่อการศึกษาเรื่องโครงสร้างโลก
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const container = document.getElementById('earth');
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  45,
+  container.clientWidth / container.clientHeight,
+  0.1,
+  100
+);
+
+camera.position.set(0,0,4);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  alpha:true
+});
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setClearColor(0x000000,0);
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 2;
+controls.maxDistance = 7;
+
+scene.add(new THREE.AmbientLight(0xffffff,1.5));
+
+const sun = new THREE.DirectionalLight(0xffffff,1.5);
+sun.position.set(4,3,5);
+scene.add(sun);
+
+// โลก
+const earthGroup = new THREE.Group();
+scene.add(earthGroup);
+
+const canvas = document.createElement('canvas');
+canvas.width = 1024;
+canvas.height = 512;
+
+const ctx = canvas.getContext('2d');
+
+const oceanGradient = ctx.createLinearGradient(0,0,0,512);
+oceanGradient.addColorStop(0,'#2877ad');
+oceanGradient.addColorStop(.5,'#4badd2');
+oceanGradient.addColorStop(1,'#236b9d');
+
+ctx.fillStyle=oceanGradient;
+ctx.fillRect(0,0,1024,512);
+
+function drawContinent(points,color='#6fa66a'){
+  ctx.beginPath();
+  ctx.moveTo(points[0][0],points[0][1]);
+
+  for(let i=1;i<points.length;i++){
+    ctx.lineTo(points[i][0],points[i][1]);
+  }
+
+  ctx.closePath();
+  ctx.fillStyle=color;
+  ctx.fill();
+  ctx.strokeStyle='#477d50';
+  ctx.lineWidth=3;
+  ctx.stroke();
+}
+
+drawContinent([
+ [120,90],[170,65],[220,75],[250,110],
+ [285,130],[270,170],[240,190],[230,225],
+ [190,235],[170,210],[145,190],[125,150]
+]);
+
+drawContinent([
+ [225,220],[250,235],[270,255],[285,275],
+ [275,290],[255,275],[240,250]
+]);
+
+drawContinent([
+ [275,285],[320,300],[345,335],[350,380],
+ [330,425],[315,465],[295,445],
+ [280,400],[270,355],[260,320]
+]);
+
+drawContinent([
+ [470,90],[520,65],[580,70],[620,90],
+ [680,75],[730,100],[790,110],[830,145],
+ [800,175],[760,180],[730,210],[680,205],
+ [650,180],[620,200],[590,175],[560,185],
+ [535,160],[500,170],[475,140]
+]);
+
+drawContinent([
+ [500,190],[550,180],[590,205],[610,250],
+ [590,310],[560,365],[535,345],
+ [515,300],[495,250]
+]);
+
+drawContinent([
+ [650,210],[675,225],[690,260],[675,295],
+ [660,275],[650,245]
+]);
+
+drawContinent([
+ [710,215],[745,225],[765,250],[750,275],
+ [730,260],[715,245]
+]);
+
+drawContinent([
+ [780,330],[825,315],[865,335],[870,370],
+ [840,395],[805,390],[780,365]
+]);
+
+drawContinent([
+ [330,55],[365,45],[390,65],[380,100],
+ [350,115],[330,90]
+],'#83b879');
+
+ctx.strokeStyle='rgba(220,245,255,.25)';
+ctx.lineWidth=1;
+
+for(let y=0;y<=512;y+=64){
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(1024,y);
+  ctx.stroke();
+}
+
+for(let x=0;x<=1024;x+=64){
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x,512);
+  ctx.stroke();
+}
+
+const earthTexture = new THREE.CanvasTexture(canvas);
+earthTexture.colorSpace = THREE.SRGBColorSpace;
+
+const earth = new THREE.Mesh(
+  new THREE.SphereGeometry(1,64,64),
+  new THREE.MeshPhongMaterial({
+    map:earthTexture,
+    shininess:8
+  })
+);
+
+earthGroup.add(earth);
+
+const outline = new THREE.Mesh(
+  new THREE.SphereGeometry(1.012,64,64),
+  new THREE.MeshBasicMaterial({
+    color:0x80cfff,
+    wireframe:true,
+    transparent:true,
+    opacity:.08
+  })
+);
+
+earthGroup.add(outline);
+
+// ดาว
+const starPositions=[];
+
+for(let i=0;i<500;i++){
+  starPositions.push(
+    (Math.random()-.5)*25,
+    (Math.random()-.5)*25,
+    (Math.random()-.5)*25
+  );
+}
+
+const starGeometry=new THREE.BufferGeometry();
+starGeometry.setAttribute(
+  'position',
+  new THREE.Float32BufferAttribute(starPositions,3)
+);
+
+const stars=new THREE.Points(
+  starGeometry,
+  new THREE.PointsMaterial({
+    color:0xffffff,
+    size:.018,
+    transparent:true,
+    opacity:.6
+  })
+);
+
+scene.add(stars);
+
+// ==================================
+// ชั้นภายในโลกแบบผ่าครึ่ง
+// ==================================
+
+const innerGroup = new THREE.Group();
+earthGroup.add(innerGroup);
+
+const layerColors = [
+  { r:1.00, c:0x579dcc, name:'เปลือกโลก' },
+  { r:0.97, c:0xc65b3e, name:'เนื้อโลก' },
+  { r:0.55, c:0xf0a52e, name:'แก่นโลกชั้นนอก' },
+  { r:0.20, c:0xffe9a2, name:'แก่นโลกชั้นใน' }
+];
+
+// สร้างพื้นผิวทรงกลมแบบเปิดครึ่งหนึ่ง
+layerColors.forEach((item,index)=>{
+  const geometry = new THREE.SphereGeometry(
+    item.r,
+    96,
+    96,
+    -Math.PI/2,
+    Math.PI
+  );
+
+  const material = new THREE.MeshPhongMaterial({
+    color:item.c,
+    shininess:45,
+    specular:0x333333,
+    side:THREE.DoubleSide
+  });
+
+  const mesh = new THREE.Mesh(geometry,material);
+
+  mesh.rotation.y = Math.PI/2;
+  mesh.userData.layerName = item.name;
+
+  innerGroup.add(mesh);
+});
+
+// เส้นขอบวงกลมของแต่ละชั้น
+const cutLineGroup = new THREE.Group();
+innerGroup.add(cutLineGroup);
+
+layerColors.forEach(item=>{
+  const points=[];
+
+  for(let i=0;i<=128;i++){
+    const angle=(i/128)*Math.PI*2;
+
+    points.push(
+      new THREE.Vector3(
+        Math.cos(angle)*item.r,
+        Math.sin(angle)*item.r,
+        0
+      )
+    );
+  }
+
+  const lineGeometry =
+    new THREE.BufferGeometry().setFromPoints(points);
+
+  const line = new THREE.LineLoop(
+    lineGeometry,
+    new THREE.LineBasicMaterial({
+      color:0xffffff,
+      transparent:true,
+      opacity:.5
+    })
+  );
+
+  cutLineGroup.add(line);
+});
+
+innerGroup.visible=false;
+
+// ==================================
+// ฉากสำรวจ
+// ==================================
+
+const exploreGroup=new THREE.Group();
+scene.add(exploreGroup);
+exploreGroup.visible=false;
+
+const tunnelRadius=2.3;
+
+const tunnelLayers=[
+  {start:0,end:3,color:0x527eaa},
+  {start:3,end:8,color:0xc55a3e},
+  {start:8,end:10.5,color:0xe7a83b},
+  {start:10.5,end:12,color:0xffe9a2}
+];
+
+tunnelLayers.forEach(layer=>{
+  const geometry=new THREE.CylinderGeometry(
+    tunnelRadius,
+    tunnelRadius,
+    layer.end-layer.start,
+    48,1,true
+  );
+
+  const wall=new THREE.Mesh(
+    geometry,
+    new THREE.MeshPhongMaterial({
+      color:layer.color,
+      side:THREE.BackSide,
+      transparent:true,
+      opacity:.65
+    })
+  );
+
+  wall.position.y=-(layer.start+layer.end)/2;
+  exploreGroup.add(wall);
+
+  const ring=new THREE.Mesh(
+    new THREE.TorusGeometry(tunnelRadius,.045,8,64),
+    new THREE.MeshBasicMaterial({color:layer.color})
+  );
+
+  ring.rotation.x=Math.PI/2;
+  ring.position.y=-layer.start;
+  exploreGroup.add(ring);
+});
+
+// ไฟในอุโมงค์
+for(let i=0;i<12;i++){
+  const light=new THREE.PointLight(
+    i%2===0?0x55bfff:0xffb66c,
+    2,8
+  );
+
+  light.position.set(
+    Math.cos(i*2.4)*1.4,
+    -i,
+    Math.sin(i*2.4)*1.4
+  );
+
+  exploreGroup.add(light);
+}
+
+// นักบินอวกาศ
+const player=new THREE.Group();
+exploreGroup.add(player);
+
+const whiteMaterial=new THREE.MeshPhongMaterial({
+  color:0xe8f2ff,
+  shininess:60
+});
+
+const helmet=new THREE.Mesh(
+  new THREE.SphereGeometry(.24,24,24),
+  whiteMaterial
+);
+helmet.position.y=.45;
+player.add(helmet);
+
+const visor=new THREE.Mesh(
+  new THREE.SphereGeometry(.15,24,24),
+  new THREE.MeshPhongMaterial({
+    color:0x43b9e8,
+    shininess:100
+  })
+);
+visor.position.set(0,.47,.19);
+visor.scale.set(1,.8,.5);
+player.add(visor);
+
+const body=new THREE.Mesh(
+  new THREE.BoxGeometry(.34,.42,.23),
+  whiteMaterial
+);
+body.position.y=.05;
+player.add(body);
+
+const backpack=new THREE.Mesh(
+  new THREE.BoxGeometry(.22,.30,.14),
+  new THREE.MeshPhongMaterial({color:0x6485a5})
+);
+backpack.position.set(0,.07,-.17);
+player.add(backpack);
+
+const limbMaterial=new THREE.MeshPhongMaterial({color:0xdceaff});
+const arms=[];
+const legs=[];
+
+function makeLimb(x,y,length,list){
+  const limb=new THREE.Mesh(
+    new THREE.CylinderGeometry(.055,.055,length,12),
+    limbMaterial
+  );
+
+  limb.position.set(x,y,0);
+  player.add(limb);
+  list.push(limb);
+}
+
+makeLimb(-.23,.08,.32,arms);
+makeLimb(.23,.08,.32,arms);
+makeLimb(-.10,-.28,.30,legs);
+makeLimb(.10,-.28,.30,legs);
+
+const helmetLight=new THREE.PointLight(0x80dfff,1.5,3);
+helmetLight.position.set(0,.55,.2);
+player.add(helmetLight);
+
+let rotating=true;
+let exploreMode=false;
+let playerDepth=0;
+let playerSide=0;
+let walkingTime=0;
+
+const keys={w:false,a:false,s:false,d:false};
+
+const layerData={
+ crust:{
+  name:'🔵 เปลือกโลก (Crust)',
+  depth:'0–70 km',
+  density:'2.7–3.0 g/cm³',
+  state:'ของแข็ง',
+  elements:'O, Si, Al',
+  desc:'เปลือกโลกเป็นชั้นนอกสุดของโลก เป็นบริเวณที่เราอาศัยอยู่ ประกอบด้วยหินและแร่หลายชนิด แบ่งออกเป็นเปลือกโลกทวีปและเปลือกโลกมหาสมุทร โดยเปลือกโลกทวีปมักหนากว่าเปลือกโลกมหาสมุทร'
+ },
+ mantle:{
+  name:'🟠 เนื้อโลก (Mantle)',
+  depth:'ประมาณ 70–2,900 km',
+  density:'3.3–5.7 g/cm³',
+  state:'ของแข็งที่ไหลตัวได้ช้ามาก',
+  elements:'O, Si, Mg, Fe',
+  desc:'เนื้อโลกเป็นชั้นที่มีความหนามากที่สุดของโลก ประกอบด้วยหินซิลิเกตที่มีแมกนีเซียมและเหล็กเป็นองค์ประกอบสำคัญ แม้จะเป็นของแข็ง แต่สามารถเปลี่ยนรูปและไหลตัวได้อย่างช้า ๆ'
+ },
+ outer:{
+  name:'🟡 แก่นโลกชั้นนอก (Outer Core)',
+  depth:'2,900–5,150 km',
+  density:'9.9–12.2 g/cm³',
+  state:'ของเหลว',
+  elements:'Fe, Ni',
+  desc:'แก่นโลกชั้นนอกมีองค์ประกอบหลักเป็นเหล็กและนิกเกิลในสถานะของเหลว การเคลื่อนที่ของโลหะเหลวมีส่วนสำคัญในการสร้างสนามแม่เหล็กโลก และคลื่น S ไม่สามารถเดินทางผ่านได้'
+ },
+ inner:{
+  name:'⚪ แก่นโลกชั้นใน (Inner Core)',
+  depth:'5,150–6,370 km',
+  density:'12.8–13.1 g/cm³',
+  state:'ของแข็ง',
+  elements:'Fe, Ni',
+  desc:'แก่นโลกชั้นในเป็นส่วนที่อยู่ใจกลางโลก มีองค์ประกอบหลักเป็นเหล็กและนิกเกิล แม้อุณหภูมิจะสูงมาก แต่เนื่องจากมีความดันมหาศาลจึงคงสถานะเป็นของแข็ง'
+ }
+};
+
+const layerOrder=['crust','mantle','outer','inner'];
+let currentLayer='crust';
+
+window.showLayer=function(key){
+  if(!layerData[key]) return;
+
+  currentLayer=key;
+  const data=layerData[key];
+
+  document.getElementById('layerName').textContent=data.name;
+  document.getElementById('layerDesc').textContent=data.desc;
+  document.getElementById('detailTitle').textContent=data.name;
+  document.getElementById('detailDepth').textContent=data.depth;
+  document.getElementById('detailDensity').textContent=data.density;
+  document.getElementById('detailState').textContent=data.state;
+  document.getElementById('detailElements').textContent=data.elements;
+  document.getElementById('detailDescription').textContent=data.desc;
+
+  document.querySelectorAll('.layer-buttons button').forEach((button,index)=>{
+    button.classList.toggle('active',layerOrder[index]===key);
+  });
+
+  // แสดงชั้นที่เลือกและชั้นที่อยู่ด้านใน
+  innerGroup.children.forEach((mesh,i)=>{
+    mesh.visible=true;
+    mesh.scale.setScalar(1);
+
+    if(i<layerOrder.indexOf(key)){
+      mesh.visible=false;
+    }
+  });
+
+  if(innerGroup.children[layerOrder.indexOf(key)]){
+    innerGroup.children[layerOrder.indexOf(key)].scale.setScalar(1.03);
+  }
+
+  const detail=document.getElementById('layerDetail');
+  detail.style.animation='none';
+  void detail.offsetWidth;
+  detail.style.animation='fadeIn .35s ease';
+};
+
+window.changeLayer=function(direction){
+  let index=layerOrder.indexOf(currentLayer)+direction;
+
+  if(index<0) index=layerOrder.length-1;
+  if(index>=layerOrder.length) index=0;
+
+  showLayer(layerOrder[index]);
+};
+
+function getDepthLayer(depth){
+  if(depth<3) return 'crust';
+  if(depth<8) return 'mantle';
+  if(depth<10.5) return 'outer';
+  return 'inner';
+}
+
+function updateExplorer(){
+  const key=getDepthLayer(playerDepth);
+  const data=layerData[key];
+
+  document.getElementById('hudLayer').textContent=data.name;
+  document.getElementById('hudDepth').textContent=
+    'ความลึกจำลอง: '+Math.round(playerDepth/12*6370)+' km';
+
+  document.getElementById('depthBar').style.width=
+    (playerDepth/12*100)+'%';
+
+  const messages={
+    crust:'กำลังสำรวจเปลือกโลก',
+    mantle:'เข้าสู่เนื้อโลกแล้ว!',
+    outer:'กำลังสำรวจแก่นโลกชั้นนอก',
+    inner:'ถึงใจกลางโลกแล้ว!'
+  };
+
+  document.getElementById('hudMessage').textContent=messages[key];
+
+  if(currentLayer!==key){
+    showLayer(key);
+  }
+}
+
+function startExploration(){
+  exploreMode=true;
+  rotating=false;
+
+  earth.visible=true;
+  outline.visible=true;
+  innerGroup.visible=false;
+
+  exploreGroup.visible=true;
+  controls.enabled=false;
+
+  playerDepth=0;
+  playerSide=0;
+  player.position.set(0,0,0);
+
+  camera.position.set(0,1.3,5.5);
+  camera.lookAt(0,-.2,0);
+
+  document.getElementById('realBtn').classList.remove('active');
+  document.getElementById('cutBtn').classList.remove('active');
+  document.getElementById('exploreBtn').classList.add('active');
+
+  document.getElementById('modeLabel').textContent=
+    'EARTH - EXPLORATION MODE';
+
+  document.getElementById('exploreHud').classList.add('show');
+  document.getElementById('exploreHelp').classList.add('show');
+
+  showLayer('crust');
+  updateExplorer();
+}
+
+function stopExploration(){
+  exploreMode=false;
+  exploreGroup.visible=false;
+
+  Object.keys(keys).forEach(key=>keys[key]=false);
+
+  document.getElementById('exploreHud').classList.remove('show');
+  document.getElementById('exploreHelp').classList.remove('show');
+  document.getElementById('exploreBtn').classList.remove('active');
+}
+
+// ==================================
+// เปลี่ยนโหมดโลก
+// ==================================
+
+function setMode(mode){
+  stopExploration();
+
+  earth.visible=!mode;
+  outline.visible=!mode;
+  innerGroup.visible=mode;
+
+  controls.enabled=true;
+  controls.enableRotate=true;
+  controls.enableZoom=true;
+
+  document.getElementById('realBtn')
+    .classList.toggle('active',!mode);
+
+  document.getElementById('cutBtn')
+    .classList.toggle('active',mode);
+
+  document.getElementById('modeLabel').textContent=
+    mode
+      ? 'EARTH - 3D CUTAWAY VIEW'
+      : 'EARTH - STUDENT MODEL';
+
+  camera.position.set(0,0,3.8);
+  controls.target.set(0,0,0);
+  controls.update();
+}
+
+document.getElementById('realBtn').onclick=()=>setMode(false);
+document.getElementById('cutBtn').onclick=()=>setMode(true);
+document.getElementById('exploreBtn').onclick=startExploration;
+
+document.getElementById('rotateBtn').onclick=function(){
+  if(exploreMode) return;
+
+  rotating=!rotating;
+  this.textContent=rotating?'⏸ หยุดหมุน':'▶ หมุนอัตโนมัติ';
+};
+
+document.getElementById('resetBtn').onclick=()=>{
+  if(exploreMode){
+    startExploration();
+  }else{
+    camera.position.set(0,0,4);
+    controls.target.set(0,0,0);
+    earthGroup.rotation.set(0,0,0);
+    controls.update();
+  }
+};
+
+// คีย์บอร์ด
+window.addEventListener('keydown',event=>{
+  const key=event.key.toLowerCase();
+
+  if(Object.prototype.hasOwnProperty.call(keys,key)){
+    keys[key]=true;
+    if(exploreMode) event.preventDefault();
+  }
+});
+
+window.addEventListener('keyup',event=>{
+  const key=event.key.toLowerCase();
+
+  if(Object.prototype.hasOwnProperty.call(keys,key)){
+    keys[key]=false;
+  }
+});
+
+window.addEventListener('blur',()=>{
+  Object.keys(keys).forEach(key=>keys[key]=false);
+});
+
+// ปุ่มมือถือ
+document.querySelectorAll('.explore-touch button').forEach(button=>{
+  const key=button.dataset.key;
+
+  button.addEventListener('pointerdown',event=>{
+    event.preventDefault();
+    keys[key]=true;
+  });
+
+  ['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(type=>{
+    button.addEventListener(type,()=>{
+      keys[key]=false;
+    });
+  });
+});
+
+// แอนิเมชัน
+const clock=new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  const delta=Math.min(clock.getDelta(),.05);
+
+  if(exploreMode){
+    const speed=2.2;
+    let moving=false;
+
+    if(keys.w){playerDepth+=speed*delta;moving=true;}
+    if(keys.s){playerDepth-=speed*delta;moving=true;}
+    if(keys.a){playerSide-=speed*delta;moving=true;}
+    if(keys.d){playerSide+=speed*delta;moving=true;}
+
+    playerDepth=THREE.MathUtils.clamp(playerDepth,0,12);
+    playerSide=THREE.MathUtils.clamp(playerSide,-1.2,1.2);
+
+    player.position.set(playerSide,-playerDepth,0);
+
+    if(moving){
+      walkingTime+=delta*9;
+      arms[0].rotation.z=Math.sin(walkingTime)*.5;
+      arms[1].rotation.z=-Math.sin(walkingTime)*.5;
+      legs[0].rotation.x=Math.sin(walkingTime)*.5;
+      legs[1].rotation.x=-Math.sin(walkingTime)*.5;
+    }else{
+      arms.forEach(arm=>arm.rotation.z=0);
+      legs.forEach(leg=>leg.rotation.x=0);
+    }
+
+    const targetCamera=new THREE.Vector3(
+      playerSide,
+      -playerDepth+1.2,
+      5
+    );
+
+    camera.position.lerp(targetCamera,Math.min(delta*5,1));
+    camera.lookAt(playerSide,-playerDepth,0);
+
+    updateExplorer();
+
+  }else{
+    if(rotating){
+      earthGroup.rotation.y+=.0015;
+    }
+
+    controls.update();
+  }
+
+  renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+  const w=container.clientWidth;
+  const h=container.clientHeight;
+
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+});
+
+showLayer('crust');
+
+</script>
+
+<script>
+// แบบทดสอบ
+const questions=[
+ {
+  q:'โลกมีรัศมีประมาณเท่าไร?',
+  a:['1,000 km','3,000 km','6,370 km','10,000 km'],
+  correct:2,
+  explain:'รัศมีโลกประมาณ 6,370 กิโลเมตร'
+ },
+ {
+  q:'แก่นโลกชั้นนอกมีสถานะเป็นอะไร?',
+  a:['ของแข็ง','ของเหลว','แก๊ส','พลาสมา'],
+  correct:1,
+  explain:'แก่นโลกชั้นนอกมีสถานะเป็นของเหลว'
+ },
+ {
+  q:'คลื่นชนิดใดไม่สามารถผ่านของเหลวได้?',
+  a:['P-wave','S-wave','Love wave','Rayleigh wave'],
+  correct:1,
+  explain:'คลื่น S สามารถผ่านของแข็งได้ แต่ผ่านของเหลวไม่ได้'
+ },
+ {
+  q:'แก่นโลกประกอบด้วยธาตุหลักใด?',
+  a:['Si และ Al','O และ H','Fe และ Ni','C และ O'],
+  correct:2,
+  explain:'แก่นโลกมีองค์ประกอบหลักเป็นเหล็กและนิกเกิล'
+ },
+ {
+  q:'มัชฌิมภาคเริ่มต้นที่ความลึกประมาณเท่าไร?',
+  a:['100 km','660 km','2,900 km','5,150 km'],
+  correct:1,
+  explain:'มัชฌิมภาคอยู่ที่ความลึกประมาณ 660–2,900 km'
+ }
+];
+
+let current=0;
+let score=0;
+let answered=false;
+
+function renderQuestion(){
+  const q=questions[current];
+  answered=false;
+
+  document.getElementById('question').innerHTML=
+    `<h3>ข้อที่ ${current+1} / ${questions.length}</h3>
+    <p>${q.q}</p>`;
+
+  document.getElementById('answers').innerHTML=
+    q.a.map((a,i)=>`
+      <label>
+        <input type="radio" name="answer" value="${i}">
+        ${a}
+      </label>
+    `).join('');
+
+  document.getElementById('result').textContent='';
+
+  document.querySelectorAll('#answers input').forEach(input=>{
+    input.addEventListener('change',()=>{
+      if(answered)return;
+      answered=true;
+
+      if(Number(input.value)===q.correct){
+        score++;
+        document.getElementById('result').textContent=
+          '✓ ถูกต้อง! '+q.explain;
+      }else{
+        document.getElementById('result').textContent=
+          '✗ ยังไม่ถูกต้อง '+q.explain;
+      }
+    });
+  });
+}
+
+window.nextQuestion=function(){
+  if(!answered){
+    document.getElementById('result').textContent=
+      'กรุณาเลือกคำตอบก่อนครับ';
+    return;
+  }
+
+  current++;
+
+  if(current>=questions.length){
+    document.getElementById('question').innerHTML=
+      '<h2>🎉 ทำแบบทดสอบเสร็จแล้ว!</h2>'+
+      `<h3>คะแนนของคุณ ${score} / ${questions.length}</h3>`;
+
+    document.getElementById('answers').innerHTML='';
+    document.getElementById('result').textContent=
+      'ขอบคุณที่ร่วมสำรวจโครงสร้างโลก';
+
+    const nextButton=document.querySelector('.quiz button');
+    nextButton.textContent='เริ่มใหม่';
+
+    nextButton.onclick=()=>{
+      current=0;
+      score=0;
+      nextButton.textContent='คำถามถัดไป →';
+      nextButton.onclick=nextQuestion;
+      renderQuestion();
+    };
+
+    return;
+  }
+
+  renderQuestion();
+};
+
+renderQuestion();
+</script>
+
+</body>
+</html>
